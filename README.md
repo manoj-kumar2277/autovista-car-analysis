@@ -13,7 +13,7 @@
 
 <br>
 
-[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Open_App-F40009?style=for-the-badge)](https://YOUR-RENDER-URL.onrender.com)
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Open_App-F40009?style=for-the-badge)](https://autovista-car-analysis.onrender.com)
 [![Source Code](https://img.shields.io/badge/💻_Source-GitHub-171313?style=for-the-badge&logo=github)](https://github.com/manoj-kumar2277/autovista-car-analysis)
 [![Report Issue](https://img.shields.io/badge/🐞_Report-Issue-F9D423?style=for-the-badge&labelColor=171313)](https://github.com/manoj-kumar2277/autovista-car-analysis/issues)
 
@@ -76,7 +76,7 @@
 
 | Item | Details |
 |---|---|
-| **Source** | Kaggle — used-car listings dataset (add exact dataset name and link here) |
+| **Source** | Kaggle — used-car listings dataset (https://www.kaggle.com/datasets/sajaabdalaal/car-details-v3csv?resource=download) |
 | **Raw size** | 8,128 rows × 13 columns |
 | **Features** | name, year, selling_price, km_driven, fuel, seller_type, transmission, owner, mileage, engine, max_power, torque, seats |
 | **Engineered** | `brand`, `car_age`, `price_lakh` |
@@ -304,10 +304,10 @@ The project is deployed on **Render** using `render.yaml` and Gunicorn.
 
 | Role | Name |
 |:---:|---|
-| 👑 Team Leader | _Your name_ |
-| 👤 Member | _Member 2_ |
-| 👤 Member | _Member 3_ |
-| 👤 Member | _Member 4_ |
+| 👑 Team Leader | Y.Manoj kumar reddy |
+| 👤 Member | B.Kushi |
+| 👤 Member | S.Dilip reddy|
+| 👤 Member | K.Nishanth reddy|
 
 **🎓 Course:** FDE Mini Project · **🏫 Institution:** SAI University
 
