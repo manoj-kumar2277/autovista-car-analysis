@@ -1,0 +1,7 @@
+Raw rows: 8128
+Car age reference year: 2020
+Duplicate rows removed: 1202
+Missing values before imputation: {'mileage': 208, 'engine': 208, 'max_power': 206, 'seats': 208}
+selling_price: 70 high values capped at 2,708,250
+km_driven: 167 high values capped at 190,000
+Clean rows saved to SQLite: 6926
