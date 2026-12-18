@@ -1,105 +1,322 @@
-# AutoVista — Automobile Sales & Price Analysis
+<div align="center">
 
-AutoVista is a Flask + SQLite analytics dashboard for exploring a cleaned used-car listings dataset. It combines interactive, filter-aware browser charts with six Python-generated Matplotlib/Seaborn research visualisations and SQL-backed findings.
+<img src="assets/banner.png" alt="AutoVista banner" width="100%">
 
-## Features
+<br>
 
-- Premium responsive interface using the charcoal / crimson / dusty-rose / blue-grey palette.
-- Brand, fuel, transmission, vehicle-name and maximum-price filters.
-- Summary metrics and vehicle listings update together when filters are applied.
-- Interactive charts for brand pricing, fuel mix, transmission, model year and kilometre bands.
-- Six Python-generated Matplotlib/Seaborn visualisations displayed in the project interface.
-- Seven named SQL analysis queries, served from SQLite.
-- Flask JSON endpoints with parameterised filters and a database health check.
-- Database paths are resolved relative to the project, so the app can be launched from another working directory.
+<img src="assets/logo.png" alt="AutoVista logo" width="110">
 
-## Requirements
+# 🚗 AutoVista
+### Used-Car Price Analysis Dashboard
 
-- Python 3.10 or newer
-- pip
+*From raw listings to clear pricing insights — a full data pipeline with a Flask + SQLite web dashboard.*
 
-## Run locally (Windows PowerShell)
+<br>
 
-Open PowerShell in this `car_project` folder, then run:
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-Open_App-F40009?style=for-the-badge)](https://YOUR-RENDER-URL.onrender.com)
+[![Source Code](https://img.shields.io/badge/💻_Source-GitHub-171313?style=for-the-badge&logo=github)](https://github.com/manoj-kumar2277/autovista-car-analysis)
+[![Report Issue](https://img.shields.io/badge/🐞_Report-Issue-F9D423?style=for-the-badge&labelColor=171313)](https://github.com/manoj-kumar2277/autovista-car-analysis/issues)
+
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.x-000000?style=flat-square&logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Data_Cleaning-150458?style=flat-square&logo=pandas&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-Charts-11557C?style=flat-square)
+![Seaborn](https://img.shields.io/badge/Seaborn-Statistical_Plots-4C72B0?style=flat-square)
+![Chart.js](https://img.shields.io/badge/Chart.js-Interactive-FF6384?style=flat-square&logo=chartdotjs&logoColor=white)
+![Render](https://img.shields.io/badge/Deployed_on-Render-46E3B7?style=flat-square&logo=render&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Complete-2EA44F?style=flat-square)
+
+</div>
+
+---
+
+## 📑 Table of Contents
+
+- [✨ Overview](#-overview)
+- [🎯 Objectives](#-objectives)
+- [📊 Dataset](#-dataset)
+- [🧹 Data Cleaning Pipeline](#-data-cleaning-pipeline)
+- [📈 Visualizations](#-visualizations)
+- [🗄️ SQL Insights](#️-sql-insights)
+- [🏗️ Architecture](#️-architecture)
+- [🛠️ Tech Stack](#️-tech-stack)
+- [🔌 API Endpoints](#-api-endpoints)
+- [📁 Project Structure](#-project-structure)
+- [🚀 Getting Started](#-getting-started)
+- [☁️ Deployment](#️-deployment)
+- [🔍 Key Findings](#-key-findings)
+- [⚠️ Limitations](#️-limitations)
+- [🔮 Future Work](#-future-work)
+- [👥 Team](#-team)
+
+---
+
+## ✨ Overview
+
+**AutoVista** turns thousands of used-car listings into clear, explorable pricing insights. It covers the complete data workflow: **collect → clean → encode → store → query → visualize → serve**, ending in a responsive web dashboard with live filters, charts, tables, and SQL-backed findings.
+
+| 📦 Raw rows | 🧼 Clean rows | 📉 Duplicates removed | 🖼️ Charts | 🗄️ SQL queries |
+|:---:|:---:|:---:|:---:|:---:|
+| **8,128** | **6,926** | **1,202** | **6** | **7** |
+
+---
+
+## 🎯 Objectives
+
+- 🔎 Understand what drives used-car prices (age, mileage, power, fuel, transmission, brand).
+- 🧹 Build a reproducible cleaning pipeline for messy real-world listing data.
+- 🗄️ Store clean data in a relational database and extract insights with SQL.
+- 📊 Present findings through a user-friendly web dashboard instead of a notebook.
+- ☁️ Deploy the full application so anyone can use it from a link.
+
+---
+
+## 📊 Dataset
+
+| Item | Details |
+|---|---|
+| **Source** | Kaggle — used-car listings dataset (add exact dataset name and link here) |
+| **Raw size** | 8,128 rows × 13 columns |
+| **Features** | name, year, selling_price, km_driven, fuel, seller_type, transmission, owner, mileage, engine, max_power, torque, seats |
+| **Engineered** | `brand`, `car_age`, `price_lakh` |
+| **Final size** | 6,926 rows (`cars` and `cars_encoded` tables) |
+
+> 📝 `car_age` is measured against **2020**, the latest model year in the dataset, so results stay consistent over time.
+
+---
+
+## 🧹 Data Cleaning Pipeline
+
+Run by [`clean_data.py`](clean_data.py), with every step logged to [`data/cleaning_log.txt`](data/cleaning_log.txt).
+
+| Step | What was done | Result |
+|:---:|---|---|
+| 1️⃣ | **Inconsistent data** — trimmed names, stripped units (`kmpl`, `CC`, `bhp`), fixed brands (`Land` → `Land Rover`) | Numeric columns ready |
+| 2️⃣ | **Duplicates** — removed exact duplicate rows | 🗑️ 1,202 removed |
+| 3️⃣ | **Missing values** — brand-wise median for mileage, engine, max power; mode for seats | ~208 per column filled |
+| 4️⃣ | **Outliers** — capped price (99th percentile) and km driven (IQR rule) | 70 price + 167 km values capped |
+| 5️⃣ | **Feature engineering** — `brand`, `car_age`, `price_lakh` | 3 new columns |
+| 6️⃣ | **Encoding** — transmission & owner (ordinal), fuel & seller type (one-hot) | `cars_encoded` table |
+| 7️⃣ | **Storage** — cleaned CSV + SQLite tables | `cars.db` |
+
+---
+
+## 📈 Visualizations
+
+Six Matplotlib / Seaborn charts, generated by `clean_data.py` and displayed inside the web interface.
+
+<div align="center">
+
+| 💰 Price by Brand | 📉 Price vs Vehicle Age | ⛽ Fuel Distribution |
+|:---:|:---:|:---:|
+| <img src="static/charts/price_by_brand.png" width="280"> | <img src="static/charts/depreciation.png" width="280"> | <img src="static/charts/fuel_share.png" width="280"> |
+
+| ⚙️ Price by Transmission | 🛣️ Distance vs Price | 🔗 Correlation Heatmap |
+|:---:|:---:|:---:|
+| <img src="static/charts/transmission_price.png" width="280"> | <img src="static/charts/km_vs_price.png" width="280"> | <img src="static/charts/correlation.png" width="280"> |
+
+</div>
+
+---
+
+## 🗄️ SQL Insights
+
+Seven named queries live in [`database/queries.sql`](database/queries.sql) and are served live through `/api/insights`.
+
+```sql
+-- Manual vs Automatic average price
+SELECT transmission, COUNT(*) AS cars, ROUND(AVG(price_lakh),2) AS avg_price_lakh
+FROM cars GROUP BY transmission;
+```
+
+| # | Query | Highlight |
+|:---:|---|---|
+| 1 | Average price by brand (top 10) | Luxury brands lead (Jaguar, Volvo, Audi, BMW) |
+| 2 | Cars by fuel type | Diesel 3,755 · Petrol 3,077 |
+| 3 | Manual vs Automatic price | Automatic ₹11.48 L vs Manual ₹4.44 L |
+| 4 | Top 10 most expensive cars | Premium German / British brands |
+| 5 | Average price by year (2012+) | Rises from ₹3.51 L (2012) to ₹8.48 L (2019) |
+| 6 | Average km by owner type | More owners → more kilometres driven |
+| 7 | Brands with most listings | Maruti (2,165) and Hyundai (1,267) lead |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    A[📥 Kaggle CSV<br/>raw_cars.csv] --> B[🧹 Pandas<br/>clean_data.py]
+    B --> C[(🗄️ SQLite<br/>cars.db)]
+    B --> D[📊 Matplotlib & Seaborn<br/>static/charts]
+    C --> E[⚙️ Flask API<br/>app.py]
+    E --> F[🖥️ Web Dashboard<br/>HTML · CSS · Chart.js]
+    D --> F
+```
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| 🐍 Language | Python 3.10+ |
+| 🧮 Data | Pandas, NumPy |
+| 📊 Visualization | Matplotlib, Seaborn, Chart.js |
+| 🗄️ Database | SQLite |
+| ⚙️ Backend | Flask, Gunicorn |
+| 🖥️ Frontend | HTML5, CSS3, JavaScript |
+| ☁️ Hosting | Render |
+
+---
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Purpose |
+|:---:|---|---|
+| `GET` | `/` | Web dashboard |
+| `GET` | `/api/health` | App and database health check |
+| `GET` | `/api/options` | Filter values (brand, fuel, transmission) |
+| `GET` | `/api/summary` | Listing count, average price, km, age, top brand |
+| `GET` | `/api/cars` | Filtered vehicle records (up to 250) |
+| `GET` | `/api/charts` | Filter-aware chart data |
+| `GET` | `/api/insights` | Results of the named SQL queries |
+
+**Filter parameters:** `brand`, `fuel`, `transmission`, `q` (search), `max_price` (₹ lakh). All queries are parameterized.
+
+---
+
+## 📁 Project Structure
+
+```text
+autovista-car-analysis/
+├── 📄 app.py                 # Flask application & API
+├── 📄 clean_data.py          # Cleaning, encoding, DB load, chart export
+├── 📄 requirements.txt
+├── 📄 Procfile               # Gunicorn start command
+├── 📄 render.yaml            # Render deployment config
+├── 📁 assets/                # README banner & logo
+├── 📁 templates/
+│   └── index.html            # Dashboard page
+├── 📁 static/charts/         # 6 Matplotlib / Seaborn PNGs
+├── 📁 data/
+│   ├── raw_cars.csv
+│   ├── cleaned_cars.csv
+│   └── cleaning_log.txt
+└── 📁 database/
+    ├── cars.db
+    └── queries.sql
+```
+
+---
+
+## 🚀 Getting Started
+
+**Requirements:** Python 3.10+ and pip.
 
 ```powershell
+# 1. Clone the repository
+git clone https://github.com/manoj-kumar2277/autovista-car-analysis.git
+cd autovista-car-analysis
+
+# 2. Create and activate a virtual environment
 python -m venv venv
 .\venv\Scripts\Activate.ps1
+
+# 3. Install dependencies
 python -m pip install -r requirements.txt
+
+# 4. Run the app
 python app.py
 ```
 
-Open <http://127.0.0.1:5000> in your browser. Stop the server with `Ctrl + C`.
+Open **http://127.0.0.1:5000** in your browser. 🎉
 
-If PowerShell blocks environment activation, you can skip activation and use:
-
-```powershell
-python -m pip install -r requirements.txt
-python app.py
-```
-
-## Rebuild the cleaned dataset, SQLite database and charts
-
-The raw source CSV is in `data/raw_cars.csv`. Run:
+<details>
+<summary>🔄 <b>Rebuild the cleaned data, database and charts</b></summary>
 
 ```powershell
 python clean_data.py
 ```
 
-This regenerates `data/cleaned_cars.csv`, `database/cars.db`, `data/cleaning_log.txt`, and the six PNG charts in `static/charts/`.
+Regenerates `data/cleaned_cars.csv`, `database/cars.db`, `data/cleaning_log.txt`, and all six PNGs in `static/charts/`.
 
-The source dataset's latest model year is 2020. The `car_age` feature intentionally uses 2020 as its documented dataset reference year so the analysis remains consistent with the original dataset rather than changing with the current calendar year.
+</details>
 
-## API endpoints
+<details>
+<summary>🐧 <b>macOS / Linux</b></summary>
 
-| Endpoint | Purpose |
-|---|---|
-| `/api/health` | Application and SQLite health check |
-| `/api/options` | Available brand, fuel and transmission filter values |
-| `/api/summary` | Filtered listing count, average price, average kilometres, average age and leading brand |
-| `/api/cars` | Filtered vehicle records (up to 250) |
-| `/api/charts` | Filter-aware chart aggregates |
-| `/api/insights` | Named SQL analysis results |
-
-Supported query parameters for filtered endpoints: `brand`, `fuel`, `transmission`, `q`, and `max_price` (price in lakh rupees).
-
-## Project structure
-
-```text
-car_project/
-├── app.py
-├── clean_data.py
-├── requirements.txt
-├── Procfile
-├── render.yaml
-├── templates/
-│   └── index.html
-├── static/
-│   └── charts/             # Matplotlib / Seaborn exports
-├── data/
-│   ├── raw_cars.csv
-│   ├── cleaned_cars.csv
-│   └── cleaning_log.txt
-└── database/
-    ├── cars.db
-    └── queries.sql
+```bash
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+python app.py
 ```
 
-## Deployment note
+</details>
 
-The included Render configuration uses Gunicorn. For deployment, push the complete project folder to a Git repository and create a Render Web Service from that repository. Keep the SQLite database and static assets in the repository for this academic demo. For a production multi-user application, move the database to a managed persistent database service.
+---
 
-## Academic note
+## ☁️ Deployment
 
-The dataset is a used-car listing dataset. It supports used-car price and listing analysis; it should not be described as a time-series of actual completed automobile sales unless the dataset's source confirms that interpretation.
+The project is deployed on **Render** using `render.yaml` and Gunicorn.
 
+1. Push the project to GitHub.
+2. On [render.com](https://render.com), choose **New → Web Service** and select the repo.
+3. Build command: `pip install -r requirements.txt` · Start command: `gunicorn app:app`.
+4. Health check path: `/api/health`.
 
-## Visual theme update
-The interface uses a bold red-and-white automotive visual identity with a restrained electric-yellow accent:
-- Signal red: `#F40009`
-- White: `#FFFFFF`
-- Electric yellow: `#F9D423`
-- Supporting steel grey: `#859AA2`
-- Ink: `#171313`
+> ⏱️ Free-tier services sleep when idle, so the first load can take about a minute.
 
-The hero and editorial vehicle gallery use real automotive photographs from Unsplash. Internet access is required for those remote images to load. The existing Flask, SQLite, data-cleaning, chart, and API structure is preserved.
+---
+
+## 🔍 Key Findings
+
+- 🔄 **Transmission matters:** automatic cars average **₹11.48 L**, more than 2.5× the **₹4.44 L** for manual cars.
+- ⚡ **Power drives price:** `max_power` has the strongest correlation with price (**0.72**), followed by model year (**0.51**) and engine size (**0.48**).
+- 📉 **Age lowers value:** median price falls from about ₹7 L for 2-year-old cars to about ₹2 L at 10 years.
+- 🛣️ **Kilometres reduce price:** a negative correlation (**-0.24**) between distance driven and price.
+- ⛽ **Diesel and petrol dominate:** 54% and 44% of listings, with CNG and LPG under 1% each.
+- 👤 **Ownership shows in mileage:** first-owner cars average about 60,600 km; 4th-owner-or-later cars about 103,500 km.
+
+---
+
+## ⚠️ Limitations
+
+- The dataset holds **listing prices**, not confirmed completed sales.
+- The top price was **capped at the 99th percentile**, so the most expensive cars all show ₹27.08 L.
+- Some premium brands (e.g. Lexus) have very few listings, so their averages are less reliable.
+- The dataset's latest model year is 2020, so it does not reflect the current market.
+- Chart.js and hero photos load from the internet (CDN).
+
+---
+
+## 🔮 Future Work
+
+- 🤖 Add a machine-learning **price prediction** model with a simple "estimate my car" form.
+- 🐘 Move to a managed database (PostgreSQL / MySQL) for multi-user use.
+- 🔄 Use a more recent dataset or live scraping.
+- 📱 Add more filters (year range, owner type, seller type) and CSV export.
+- 🧪 Add automated tests and CI.
+
+---
+
+## 👥 Team
+
+| Role | Name |
+|:---:|---|
+| 👑 Team Leader | _Your name_ |
+| 👤 Member | _Member 2_ |
+| 👤 Member | _Member 3_ |
+| 👤 Member | _Member 4_ |
+
+**🎓 Course:** FDE Mini Project · **🏫 Institution:** SAI University
+
+---
+
+<div align="center">
+
+⭐ If you found this project useful, please star the repository!
+
+Made with ❤️ using Python, Flask & SQLite
+
+</div>
